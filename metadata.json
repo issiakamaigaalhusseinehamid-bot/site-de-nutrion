@@ -1,0 +1,6 @@
+{
+  "name": "Nutrition & Bien-Être",
+  "description": "Cabinet de conseil en nutrition, équilibre alimentaire et accompagnement personnalisé. Consultations individuelles, bilans nutritionnels, programmes sur mesure, blog de conseils et prise de rendez-vous en ligne.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
