@@ -8,10 +8,14 @@ import {
   MessageCircle,
   Phone,
 } from 'lucide-react';
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { useSiteData } from '../context/SiteDataContext';
 import { SEOHead } from '../components/SEOHead';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import {
+  handleFirestoreError,
+  isOfflineError,
+  OperationType,
+} from '../lib/firebase';
+import { restCreateWithServerTime } from '../lib/firestoreRest';
 import {
   buildWhatsAppLink,
   contactMessageSchema,
@@ -54,11 +58,9 @@ export const ContactPage: React.FC = () => {
     setSubmitting(true);
     const id = generateDocId('msg');
     try {
-      await setDoc(doc(db, 'contactMessages', id), {
+      await restCreateWithServerTime('contactMessages', id, {
         ...parsed.data,
         status: 'new',
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
       });
       setSent(true);
       setFullName('');
@@ -67,6 +69,12 @@ export const ContactPage: React.FC = () => {
       setSubject('');
       setMessage('');
     } catch (error) {
+      if (isOfflineError(error)) {
+        setErrorMsg(
+          'Connexion au serveur momentanément indisponible. Vérifiez votre connexion Internet ou contactez-nous par WhatsApp ou e-mail.'
+        );
+        return;
+      }
       setErrorMsg(
         'Le message n’a pas pu être envoyé. Veuillez réessayer ou utiliser notre adresse e-mail.'
       );

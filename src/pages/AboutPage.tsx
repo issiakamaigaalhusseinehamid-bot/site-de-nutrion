@@ -95,6 +95,8 @@ export const AboutPage: React.FC = () => {
                 src={MEDIA_ASSETS.nutritionistPortrait}
                 alt={`Portrait professionnel de ${settings.practitionerName}`}
                 loading="eager"
+                ambientFloat
+                tiltStrength={9}
                 fallbackLabel={settings.practitionerName}
                 wrapperClassName="w-full aspect-[3/4] rounded-2xl max-w-md mx-auto lg:ml-auto"
                 className="w-full h-full object-cover object-top"

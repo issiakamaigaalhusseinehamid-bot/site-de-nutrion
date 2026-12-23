@@ -101,8 +101,10 @@ export const HomePage: React.FC = () => {
                 src={MEDIA_ASSETS.heroBowl}
                 alt="Bol alimentaire équilibré africain avec fonio, poisson grillé, banane plantain rôtie, avocat, mangue et eau infusée"
                 loading="eager"
+                ambientFloat
+                tiltStrength={9}
                 fallbackLabel="Alimentation africaine équilibrée et de saison"
-                wrapperClassName="w-full h-72 sm:h-96 lg:h-full lg:min-h-[460px] rounded-2xl shadow-sm"
+                wrapperClassName="w-full h-72 sm:h-96 lg:h-full lg:min-h-[460px] rounded-2xl"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -154,6 +156,9 @@ export const HomePage: React.FC = () => {
               <SmartImage
                 src={MEDIA_ASSETS.nutritionistPortrait}
                 alt={`Portrait de ${settings.practitionerName}, ${settings.practitionerTitle}`}
+                ambientFloat
+                floatDelay={1.2}
+                tiltStrength={8}
                 fallbackLabel={settings.practitionerName}
                 wrapperClassName="w-full aspect-[3/4] rounded-2xl max-w-md mx-auto lg:mx-0"
                 className="w-full h-full object-cover object-top"
@@ -352,7 +357,7 @@ export const HomePage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {displayedArticles.map((article) => (
+            {displayedArticles.map((article, idx) => (
               <Link
                 key={article.id}
                 to={`/conseils/${article.slug}`}
@@ -361,9 +366,12 @@ export const HomePage: React.FC = () => {
                 <SmartImage
                   src={article.imageUrl}
                   alt={article.imageAlt}
+                  ambientFloat
+                  floatDelay={idx * 0.9}
+                  tiltStrength={8}
                   fallbackLabel={article.category}
                   wrapperClassName="w-full aspect-[4/3] rounded-2xl mb-4"
-                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                  className="w-full h-full object-cover"
                 />
                 <div className="text-xs text-[#58665E] mb-2">
                   <span>{article.category}</span>

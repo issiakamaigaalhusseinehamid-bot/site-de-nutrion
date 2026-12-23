@@ -7,10 +7,14 @@ import {
   MessageCircle,
   ShieldCheck,
 } from 'lucide-react';
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { useSiteData } from '../context/SiteDataContext';
 import { SEOHead } from '../components/SEOHead';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import {
+  handleFirestoreError,
+  isOfflineError,
+  OperationType,
+} from '../lib/firebase';
+import { restCreateWithServerTime } from '../lib/firestoreRest';
 import {
   appointmentSchema,
   buildWhatsAppLink,
@@ -113,18 +117,22 @@ export const BookingPage: React.FC = () => {
     const reference = generateBookingRef();
 
     try {
-      await setDoc(doc(db, 'appointments', id), {
+      await restCreateWithServerTime('appointments', id, {
         reference,
         ...parsed.data,
         status: 'pending',
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
       });
       setConfirmation({
         reference,
         ...parsed.data,
       });
     } catch (error) {
+      if (isOfflineError(error)) {
+        setErrorMsg(
+          'Connexion au serveur momentanément indisponible. Vérifiez votre connexion Internet ou confirmez directement votre demande via WhatsApp.'
+        );
+        return;
+      }
       setErrorMsg(
         'Votre demande n’a pas pu être transmise. Veuillez réessayer ou utiliser le bouton WhatsApp ci-contre.'
       );

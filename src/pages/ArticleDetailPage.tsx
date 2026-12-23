@@ -109,6 +109,8 @@ export const ArticleDetailPage: React.FC = () => {
             src={article.imageUrl}
             alt={article.imageAlt}
             loading="eager"
+            ambientFloat
+            tiltStrength={6}
             fallbackLabel={article.category}
             wrapperClassName="w-full aspect-[16/9] rounded-2xl mb-10"
             className="w-full h-full object-cover"
@@ -205,9 +207,10 @@ export const ArticleDetailPage: React.FC = () => {
                   <SmartImage
                     src={item.imageUrl}
                     alt={item.imageAlt}
+                    tiltStrength={8}
                     fallbackLabel={item.category}
                     wrapperClassName="w-full aspect-[4/3] rounded-2xl mb-3"
-                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                    className="w-full h-full object-cover"
                   />
                   <div className="text-xs text-[#58665E] mb-1">
                     {item.category} · {item.readTime}

@@ -148,18 +148,21 @@ export const BlogPage: React.FC = () => {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
-              {filteredArticles.map((article) => (
+              {filteredArticles.map((article, idx) => (
                 <article key={article.id} className="group flex flex-col h-full">
                   <Link
                     to={`/conseils/${article.slug}`}
-                    className="block rounded-2xl overflow-hidden mb-4"
+                    className="block mb-4"
                   >
                     <SmartImage
                       src={article.imageUrl}
                       alt={article.imageAlt}
+                      ambientFloat={idx < 3}
+                      floatDelay={idx * 0.7}
+                      tiltStrength={8}
                       fallbackLabel={article.category}
-                      wrapperClassName="w-full aspect-[4/3]"
-                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                      wrapperClassName="w-full aspect-[4/3] rounded-2xl"
+                      className="w-full h-full object-cover"
                     />
                   </Link>
                   <div className="text-xs text-[#58665E] mb-2">

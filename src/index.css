@@ -77,9 +77,37 @@
   line-height: 1.65;
 }
 
+@keyframes float3d {
+  0%, 100% {
+    transform: perspective(1100px) rotateX(1.2deg) rotateY(-1.8deg) translateY(0px);
+  }
+  50% {
+    transform: perspective(1100px) rotateX(-1.2deg) rotateY(1.8deg) translateY(-6px);
+  }
+}
+
+.image-3d-stage {
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+
+.image-3d-ambient {
+  animation: float3d 8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.image-3d-card {
+  transform-style: preserve-3d;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .image-3d-ambient {
+    animation: none !important;
   }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

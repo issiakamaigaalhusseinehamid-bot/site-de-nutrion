@@ -5,18 +5,9 @@ import React, {
   useEffect,
   useState,
 } from 'react';
-import {
-  collection,
-  doc,
-  getDoc,
-  getDocs,
-  limit,
-  query,
-  serverTimestamp,
-  where,
-  writeBatch,
-} from 'firebase/firestore';
+import { doc, serverTimestamp, writeBatch } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { restGetDocument, restListByBoolean } from '../lib/firestoreRest';
 import {
   DEFAULT_ARTICLES,
   DEFAULT_SERVICES,
@@ -60,87 +51,58 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({
   const refreshPublicData = useCallback(async () => {
     setLoading(true);
     try {
-      const [settingsSnap, articlesSnap, servicesSnap, testimonialsSnap] =
+      // Read public collections via Firestore REST API to avoid WebChannel
+      // 10-second connection timeouts behind restrictive proxies or iframes.
+      const [settingsRes, articlesRes, servicesRes, testimonialsRes] =
         await Promise.allSettled([
-          getDoc(doc(db, 'siteSettings', 'general')),
-          getDocs(
-            query(
-              collection(db, 'articles'),
-              where('published', '==', true),
-              limit(40)
-            )
-          ),
-          getDocs(
-            query(
-              collection(db, 'services'),
-              where('active', '==', true),
-              limit(30)
-            )
-          ),
-          getDocs(
-            query(
-              collection(db, 'testimonials'),
-              where('published', '==', true),
-              limit(20)
-            )
-          ),
+          restGetDocument<SiteSettings>('siteSettings', 'general'),
+          restListByBoolean<Article>('articles', 'published', true, 40),
+          restListByBoolean<ServiceItem>('services', 'active', true, 30),
+          restListByBoolean<Testimonial>('testimonials', 'published', true, 20),
         ]);
 
       let hasRemoteData = false;
 
-      if (settingsSnap.status === 'fulfilled' && settingsSnap.value.exists()) {
-        setSettings(settingsSnap.value.data() as SiteSettings);
+      if (settingsRes.status === 'fulfilled' && settingsRes.value) {
+        const { id: _id, ...rest } = settingsRes.value;
+        setSettings(rest as SiteSettings);
         hasRemoteData = true;
       }
 
-      if (articlesSnap.status === 'fulfilled' && !articlesSnap.value.empty) {
-        const fetched = articlesSnap.value.docs.map(
-          (d) => ({ id: d.id, ...d.data() } as Article)
-        );
+      if (articlesRes.status === 'fulfilled' && articlesRes.value.length > 0) {
+        const fetched = [...articlesRes.value];
         fetched.sort((a, b) => {
-          const ta =
-            a.createdAt && typeof a.createdAt === 'object' && 'toMillis' in a.createdAt
-              ? a.createdAt.toMillis()
-              : new Date(String(a.createdAt || 0)).getTime();
-          const tb =
-            b.createdAt && typeof b.createdAt === 'object' && 'toMillis' in b.createdAt
-              ? b.createdAt.toMillis()
-              : new Date(String(b.createdAt || 0)).getTime();
+          const ta = new Date(String(a.createdAt || 0)).getTime();
+          const tb = new Date(String(b.createdAt || 0)).getTime();
           return tb - ta;
         });
         setArticles(fetched);
         hasRemoteData = true;
-      } else if (articlesSnap.status === 'fulfilled') {
+      } else if (articlesRes.status === 'fulfilled') {
         setArticles(DEFAULT_ARTICLES);
       }
 
-      if (servicesSnap.status === 'fulfilled' && !servicesSnap.value.empty) {
-        const fetched = servicesSnap.value.docs.map(
-          (d) => ({ id: d.id, ...d.data() } as ServiceItem)
-        );
-        fetched.sort((a, b) => a.order - b.order);
+      if (servicesRes.status === 'fulfilled' && servicesRes.value.length > 0) {
+        const fetched = [...servicesRes.value].sort((a, b) => a.order - b.order);
         setServices(fetched);
         hasRemoteData = true;
-      } else if (servicesSnap.status === 'fulfilled') {
+      } else if (servicesRes.status === 'fulfilled') {
         setServices(DEFAULT_SERVICES);
       }
 
       if (
-        testimonialsSnap.status === 'fulfilled' &&
-        !testimonialsSnap.value.empty
+        testimonialsRes.status === 'fulfilled' &&
+        testimonialsRes.value.length > 0
       ) {
-        const fetched = testimonialsSnap.value.docs.map(
-          (d) => ({ id: d.id, ...d.data() } as Testimonial)
-        );
-        setTestimonials(fetched);
+        setTestimonials(testimonialsRes.value);
         hasRemoteData = true;
-      } else if (testimonialsSnap.status === 'fulfilled') {
+      } else if (testimonialsRes.status === 'fulfilled') {
         setTestimonials(DEFAULT_TESTIMONIALS);
       }
 
       setIsUsingFallback(!hasRemoteData);
     } catch (error) {
-      console.error('Chargement des données publiques en mode local:', error);
+      console.warn('Chargement des données publiques en mode local:', error);
     } finally {
       setLoading(false);
     }

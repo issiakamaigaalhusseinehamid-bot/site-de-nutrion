@@ -1,11 +1,15 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, CheckCircle2, Info } from 'lucide-react';
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { NUTRITION_PROGRAMS } from '../data/seedData';
 import { SmartImage } from '../components/SmartImage';
 import { SEOHead } from '../components/SEOHead';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import {
+  handleFirestoreError,
+  isOfflineError,
+  OperationType,
+} from '../lib/firebase';
+import { restCreateWithServerTime } from '../lib/firestoreRest';
 import { contactMessageSchema, generateDocId } from '../lib/validation';
 
 export const ProgramsPage: React.FC = () => {
@@ -46,11 +50,9 @@ export const ProgramsPage: React.FC = () => {
     setSubmitting(true);
     const id = generateDocId('prog');
     try {
-      await setDoc(doc(db, 'contactMessages', id), {
+      await restCreateWithServerTime('contactMessages', id, {
         ...parsed.data,
         status: 'new',
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
       });
       setSubmitted(true);
       setFullName('');
@@ -59,6 +61,12 @@ export const ProgramsPage: React.FC = () => {
       setGoal('');
       setMessage('');
     } catch (error) {
+      if (isOfflineError(error)) {
+        setErrorMsg(
+          'Connexion au serveur momentanément indisponible. Vérifiez votre connexion Internet ou écrivez-nous sur WhatsApp.'
+        );
+        return;
+      }
       setErrorMsg(
         'Votre demande n’a pas pu être enregistrée pour le moment. Veuillez réessayer ou nous contacter par WhatsApp.'
       );
@@ -115,6 +123,9 @@ export const ProgramsPage: React.FC = () => {
                 <SmartImage
                   src={program.imageUrl || ''}
                   alt={program.imageAlt || program.title}
+                  ambientFloat
+                  floatDelay={index * 0.8}
+                  tiltStrength={8}
                   fallbackLabel={program.title}
                   wrapperClassName="w-full aspect-[4/3] rounded-2xl"
                   className="w-full h-full object-cover"
